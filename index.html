@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rubro — Histórias, Mangás e Quadrinhos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                    colors: {
+                        rubro: {
+                            DEFAULT: '#E50914',
+                            600: '#DC2626',
+                            700: '#B91C1C',
+                            900: '#450A0A',
+                        },
+                        obsidian: {
+                            bg: '#09090B',
+                            card: '#141417',
+                            border: '#27272A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #DC2626; }
+
+        /* Temas do Leitor de Texto */
+        .reader-sepia { background-color: #F4ECD8 !important; color: #3D2E1E !important; }
+        .reader-sepia .reader-surface { background-color: #FBF5E6 !important; border-color: #E0D2B4 !important; color: #3D2E1E !important; }
+        .reader-light { background-color: #FAFAFA !important; color: #09090B !important; }
+        .reader-light .reader-surface { background-color: #FFFFFF !important; border-color: #E4E4E7 !important; color: #09090B !important; }
+
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-[#09090B] dark:text-[#FAFAFA] min-h-screen transition-colors duration-200 font-sans selection:bg-[#E50914] selection:text-white">
+
+    <!-- ==================== CABEÇALHO FIXO ==================== -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-200 dark:border-[#27272A]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo Rubro Minimalista -->
+                <button onclick="navigateHome()" class="flex items-center gap-2.5 flex-shrink-0 group focus:outline-none">
+                    <div class="w-9 h-9 rounded-lg bg-[#09090B] border border-[#E50914]/60 flex items-center justify-center shadow-lg shadow-red-900/20 group-hover:bg-[#E50914] transition-colors duration-200">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 3H13.5C16.5376 3 19 5.46243 19 8.5C19 10.9776 17.3627 13.0731 15.1112 13.7647L19 21H14.5L11 14H9V21H5V3Z" fill="#FAFAFA"/>
+                            <path d="M9 7V10.5H13C14.1046 10.5 15 9.60457 15 8.5C15 7.39543 14.1046 6.5 13 6.5H9V7Z" fill="#E50914" class="group-hover:fill-[#09090B] transition-colors"/>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-xl font-black tracking-tighter leading-none text-zinc-900 dark:text-[#FAFAFA]">
+                            RUBRO<span class="text-[#E50914]">.</span>
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Busca (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Buscar por título, autor ou gênero..."
+                            class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-zinc-100 dark:bg-[#141417] border border-zinc-200 dark:border-[#27272A] text-zinc-900 dark:text-[#FAFAFA] placeholder-zinc-500 focus:border-[#E50914] focus:outline-none transition-colors"
+                            oninput="handleSearch(this.value)"
+                        >
+                    </div>
+                </div>
+
+                <!-- Ações -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Alternar Claro / Escuro -->
+                    <button
+                        onclick="toggleTheme()"
+                        title="Alternar tema claro/escuro"
+                        class="p-2.5 rounded-lg bg-zinc-100 dark:bg-[#141417] border border-zinc-200 dark:border-[#27272A] text-zinc-600 dark:text-zinc-300 hover:border-[#E50914] hover:text-[#E50914] transition-colors"
+                    >
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    </button>
+
+                    <!-- Botão + Publicar -->
+                    <button
+                        onclick="openPublishModal()"
+                        class="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-sm font-bold shadow-lg shadow-red-600/20 transition-all active:scale-95"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[3]"></i>
+                        <span>Publicar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Busca (Mobile) -->
+            <div class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+                    <input
+                        type="text"
+                        id="searchInputMobile"
+                        placeholder="Buscar por título, autor ou gênero..."
+                        class="w-full pl-10 pr-4 py-2 text-sm rounded-lg bg-zinc-100 dark:bg-[#141417] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none"
+                        oninput="handleSearch(this.value)"
+                    >
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== FEED PRINCIPAL ==================== -->
+    <main id="feedView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Banner Principal em Destaque (Cinematográfico Preto & Vermelho) -->
+        <section id="heroBanner" class="mb-8 rounded-2xl bg-[#141417] border border-[#27272A] overflow-hidden relative shadow-2xl">
+            <!-- Efeito visual de fundo -->
+            <div class="absolute inset-0 bg-gradient-to-r from-[#09090B] via-[#09090B]/95 to-transparent z-10"></div>
+            <div class="absolute right-0 top-0 bottom-0 w-full md:w-1/2 opacity-40 md:opacity-80">
+                <svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <radialGradient id="redGlow" cx="70%" cy="50%" r="55%">
+                            <stop offset="0%" stop-color="#E50914" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="600" height="320" fill="#09090B"/>
+                    <rect width="600" height="320" fill="url(#redGlow)"/>
+                    <path d="M400 0 L600 0 L600 320 L280 320 Z" fill="#18181B" opacity="0.7"/>
+                    <path d="M360 320 L520 0" stroke="#E50914" stroke-width="3" opacity="0.8"/>
+                    <path d="M390 320 L550 0" stroke="#DC2626" stroke-width="1" opacity="0.5"/>
+                    <circle cx="460" cy="150" r="85" fill="none" stroke="#E50914" stroke-width="2" stroke-dasharray="14 8" opacity="0.6"/>
+                    <circle cx="460" cy="150" r="52" fill="#09090B" stroke="#FAFAFA" stroke-width="1.5" opacity="0.9"/>
+                    <path d="M435 170 L485 130" stroke="#E50914" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="relative z-20 p-6 sm:p-10 lg:p-12 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E50914]/15 border border-[#E50914]/40 text-[#E50914] text-xs font-bold uppercase tracking-wider mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#E50914] animate-pulse"></span>
+                    Em Destaque
+                </div>
+                <h1 id="heroTitle" class="text-3xl sm:text-5xl font-black tracking-tight text-white leading-[1.08] mb-3">
+                    Lâmina Carmesim
+                </h1>
+                <p id="heroSynopsis" class="text-zinc-400 text-sm sm:text-base leading-relaxed mb-6 line-clamp-2">
+                    Em uma metrópole tomada por sombras e néon vermelho, um ronin solitário caça os arquitetos da Noite Eterna.
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openFeaturedWork()" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white font-bold text-sm shadow-lg shadow-red-600/25 transition-all active:scale-95">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> Ler agora
+                    </button>
+                    <button onclick="openPublishModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-white border border-zinc-700 font-semibold text-sm transition-all">
+                        <i data-lucide="pen-line" class="w-4 h-4"></i> Publicar obra
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtros Rápidos em Pílulas -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="setCategory('Todos')" data-cat="Todos" class="cat-btn px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-[#E50914] text-white">
+                    Todos
+                </button>
+                <button onclick="setCategory('História')" data-cat="História" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-zinc-100 dark:bg-[#141417] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#27272A] hover:border-[#E50914]">
+                    Histórias
+                </button>
+                <button onclick="setCategory('Mangá')" data-cat="Mangá" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-zinc-100 dark:bg-[#141417] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#27272A] hover:border-[#E50914]">
+                    Mangás
+                </button>
+                <button onclick="setCategory('Quadrinho')" data-cat="Quadrinho" class="cat-btn px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-zinc-100 dark:bg-[#141417] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#27272A] hover:border-[#E50914]">
+                    Quadrinhos
+                </button>
+            </div>
+            <p id="feedCount" class="text-xs font-medium text-zinc-500 dark:text-[#A1A1AA] whitespace-nowrap"></p>
+        </div>
+
+        <!-- Grade Responsiva de Obras -->
+        <div id="worksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden text-center py-20 px-4 rounded-2xl bg-white dark:bg-[#141417] border border-dashed border-zinc-300 dark:border-[#27272A]">
+            <div class="w-14 h-14 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-[#27272A] flex items-center justify-center mx-auto mb-4 text-[#E50914]">
+                <i data-lucide="book-x" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-bold mb-1">Nenhuma obra encontrada</h3>
+            <p class="text-sm text-zinc-500 dark:text-[#A1A1AA] mb-5">Tente outro termo de busca ou publique a primeira obra dessa categoria.</p>
+            <button onclick="openPublishModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-sm font-bold transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i> Publicar Obra
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL DE PUBLICAR OBRA ==================== -->
+    <div id="publishModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closePublishModal()"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white dark:bg-[#141417] rounded-2xl shadow-2xl border border-zinc-200 dark:border-[#27272A] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+                <!-- Header -->
+                <div class="px-6 py-4 border-b border-zinc-200 dark:border-[#27272A] flex items-center justify-between flex-shrink-0">
+                    <div>
+                        <h2 class="text-lg font-extrabold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E50914]"></span> Publicar Obra
+                        </h2>
+                        <p class="text-xs text-zinc-500 dark:text-[#A1A1AA]">Salvo automaticamente no seu navegador (localStorage).</p>
+                    </div>
+                    <button onclick="closePublishModal()" class="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Formulário -->
+                <form id="publishForm" onsubmit="handlePublishSubmit(event)" class="p-6 overflow-y-auto space-y-5 flex-1">
+                    <!-- Escolha de Formato -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-2">Formato *</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="workType" value="História" checked class="peer sr-only" onchange="togglePublishType('História')">
+                                <div class="p-3 rounded-xl border border-zinc-200 dark:border-[#27272A] bg-zinc-50 dark:bg-[#09090B] peer-checked:border-[#E50914] peer-checked:bg-[#E50914]/10 text-center transition-all">
+                                    <div class="text-sm font-bold">História</div>
+                                    <div class="text-[11px] text-zinc-500">Texto</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="workType" value="Mangá" class="peer sr-only" onchange="togglePublishType('Mangá')">
+                                <div class="p-3 rounded-xl border border-zinc-200 dark:border-[#27272A] bg-zinc-50 dark:bg-[#09090B] peer-checked:border-[#E50914] peer-checked:bg-[#E50914]/10 text-center transition-all">
+                                    <div class="text-sm font-bold">Mangá</div>
+                                    <div class="text-[11px] text-zinc-500">Páginas</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="workType" value="Quadrinho" class="peer sr-only" onchange="togglePublishType('Quadrinho')">
+                                <div class="p-3 rounded-xl border border-zinc-200 dark:border-[#27272A] bg-zinc-50 dark:bg-[#09090B] peer-checked:border-[#E50914] peer-checked:bg-[#E50914]/10 text-center transition-all">
+                                    <div class="text-sm font-bold">Quadrinho</div>
+                                    <div class="text-[11px] text-zinc-500">Páginas</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Título, Autor e Gênero -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="pubTitle" class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Título *</label>
+                            <input type="text" id="pubTitle" required placeholder="Ex: Ecos do Abismo" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="pubAuthor" class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Autor *</label>
+                            <input type="text" id="pubAuthor" required placeholder="Seu nome ou pseudônimo" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="pubGenre" class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Gênero *</label>
+                        <input type="text" id="pubGenre" required placeholder="Ex: Ação, Suspense, Terror, Cyberpunk, Fantasia..." class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm">
+                    </div>
+
+                    <!-- Sinopse -->
+                    <div>
+                        <label for="pubSynopsis" class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Sinopse *</label>
+                        <textarea id="pubSynopsis" rows="2" required placeholder="Resuma sua obra em poucas linhas..." class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm resize-none"></textarea>
+                    </div>
+
+                    <!-- Capa -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Capa (Upload ou URL)</label>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="url" id="pubCoverUrl" placeholder="https://exemplo.com/capa.jpg (opcional)" class="flex-1 px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm" oninput="previewCoverFromUrl(this.value)">
+                            <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-[#27272A] text-xs font-bold transition-colors whitespace-nowrap">
+                                <i data-lucide="image-plus" class="w-4 h-4 text-[#E50914]"></i> Upload Capa
+                                <input type="file" accept="image/*" class="hidden" onchange="handleCoverFileUpload(event)">
+                            </label>
+                        </div>
+                        <div id="coverPreviewWrap" class="hidden mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A]">
+                            <img id="coverPreviewImg" src="" alt="Prévia da capa" class="w-12 h-16 object-cover rounded-lg">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold">Prévia da capa</p>
+                                <p class="text-[11px] text-zinc-500">Se deixar vazio, geramos uma capa Rubro automaticamente.</p>
+                            </div>
+                            <button type="button" onclick="clearCoverPreview()" class="p-1.5 text-zinc-400 hover:text-[#E50914]">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Texto da História -->
+                    <div id="storyContentSection">
+                        <label for="pubStoryText" class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA] mb-1.5">Texto da História *</label>
+                        <textarea id="pubStoryText" rows="7" placeholder="Escreva ou cole o capítulo aqui... Pule uma linha para novos parágrafos." class="w-full px-4 py-3 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] focus:border-[#E50914] focus:outline-none text-sm font-serif leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Páginas (Mangá / Quadrinho) -->
+                    <div id="comicPagesSection" class="hidden space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A1A1AA]">Páginas da Obra *</label>
+                            <div class="flex gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E50914]/15 text-[#E50914] border border-[#E50914]/30 text-xs font-bold hover:bg-[#E50914] hover:text-white transition-colors">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Enviar Imagens
+                                    <input type="file" accept="image/*" multiple class="hidden" onchange="handlePagesFileUpload(event)">
+                                </label>
+                                <button type="button" onclick="toggleAddPageUrl()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-[#27272A] text-xs font-bold hover:border-[#E50914] transition-colors">
+                                    <i data-lucide="link" class="w-3.5 h-3.5"></i> + URL
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="addUrlBox" class="hidden flex gap-2">
+                            <input type="url" id="newPageUrlInput" placeholder="Cole a URL da página..." class="flex-1 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-[#09090B] border border-zinc-200 dark:border-[#27272A] text-xs focus:border-[#E50914] focus:outline-none">
+                            <button type="button" onclick="confirmAddPageUrl()" class="px-4 py-2 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-xs font-bold">Adicionar</button>
+                        </div>
+
+                        <div id="pagesPreviewList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-56 overflow-y-auto p-1"></div>
+                        <p id="noPagesHint" class="text-xs text-zinc-500 text-center py-5 rounded-xl border border-dashed border-zinc-300 dark:border-[#27272A]">
+                            Nenhuma página adicionada ainda.
+                        </p>
+                    </div>
+
+                    <!-- Rodapé do Modal -->
+                    <div class="pt-4 flex items-center justify-end gap-3 border-t border-zinc-200 dark:border-[#27272A]">
+                        <button type="button" onclick="closePublishModal()" class="px-4 py-2.5 rounded-lg text-sm font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-sm font-bold shadow-lg shadow-red-600/20 transition-all active:scale-95">
+                            <i data-lucide="send" class="w-4 h-4"></i> Publicar Agora
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEITOR IMERSIVO ==================== -->
+    <div id="readerView" class="hidden fixed inset-0 z-40 bg-[#09090B] text-[#FAFAFA] overflow-y-auto transition-colors duration-200">
+        <!-- Barra Superior do Leitor -->
+        <div class="sticky top-0 z-30 reader-surface bg-[#141417]/95 backdrop-blur-md border-b border-[#27272A]">
+            <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+                <button onclick="closeReader()" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm font-bold transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-[#E50914]"></i>
+                    <span class="hidden sm:inline">Voltar</span>
+                </button>
+
+                <div class="text-center min-w-0 flex-1">
+                    <h2 id="readerTopTitle" class="text-sm font-extrabold truncate"></h2>
+                    <p id="readerTopAuthor" class="text-[11px] opacity-60 truncate"></p>
+                </div>
+
+                <button onclick="toggleLikeCurrentWork()" id="readerLikeBtnTop" class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-current/20 hover:border-[#E50914] hover:text-[#E50914] text-xs font-bold transition-colors">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    <span id="readerLikeCountTop">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <!-- Card de Apresentação da Obra -->
+            <div class="reader-surface bg-[#141417] rounded-2xl p-5 sm:p-6 border border-[#27272A] shadow-xl flex flex-col sm:flex-row gap-6 mb-8">
+                <img id="readerCover" src="" alt="Capa" class="w-36 sm:w-44 h-52 sm:h-64 object-cover rounded-xl shadow-lg mx-auto sm:mx-0 flex-shrink-0 border border-white/10">
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span id="readerCategoryBadge" class="px-2.5 py-0.5 rounded bg-[#E50914] text-white text-[11px] font-bold uppercase tracking-wider"></span>
+                            <span id="readerGenreBadge" class="px-2.5 py-0.5 rounded border border-current/20 text-[11px] font-semibold opacity-80"></span>
+                        </div>
+                        <h1 id="readerTitle" class="text-2xl sm:text-3xl font-black tracking-tight mb-1"></h1>
+                        <p class="text-sm font-semibold text-[#E50914] mb-3">por <span id="readerAuthor"></span></p>
+                        <p id="readerSynopsis" class="text-sm opacity-80 leading-relaxed"></p>
+                    </div>
+                    <div class="mt-5 flex flex-wrap items-center gap-3">
+                        <button onclick="scrollToContent()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-sm font-bold transition-all">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> Ler Capítulo
+                        </button>
+                        <button onclick="toggleLikeCurrentWork()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-current/20 hover:border-[#E50914] hover:text-[#E50914] text-sm font-semibold transition-all">
+                            <i data-lucide="heart" class="w-4 h-4"></i> Curtir (<span id="readerLikesCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Ferramentas: HISTÓRIA (Texto) -->
+            <div id="storyToolbar" class="hidden reader-surface mb-6 p-3 rounded-xl bg-[#141417] border border-[#27272A] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold opacity-60 uppercase">Fonte:</span>
+                    <button onclick="changeFontSize(-2)" class="px-3 py-1 rounded bg-white/10 hover:bg-[#E50914] hover:text-white text-xs font-bold transition-colors">A-</button>
+                    <button onclick="changeFontSize(2)" class="px-3 py-1 rounded bg-white/10 hover:bg-[#E50914] hover:text-white text-xs font-bold transition-colors">A+</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold opacity-60 uppercase">Fundo:</span>
+                    <button onclick="setReaderBg('dark')" class="px-3 py-1 rounded bg-[#09090B] text-white border border-zinc-600 text-xs font-bold">Escuro</button>
+                    <button onclick="setReaderBg('sepia')" class="px-3 py-1 rounded bg-[#F4ECD8] text-[#3D2E1E] border border-[#D4C3A3] text-xs font-bold">Sépia</button>
+                    <button onclick="setReaderBg('light')" class="px-3 py-1 rounded bg-white text-zinc-900 border border-zinc-300 text-xs font-bold">Claro</button>
+                </div>
+            </div>
+
+            <!-- Barra de Ferramentas: MANGÁ / QUADRINHO (Páginas) -->
+            <div id="comicToolbar" class="hidden reader-surface mb-6 p-3 rounded-xl bg-[#141417] border border-[#27272A] flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button onclick="setComicMode('webtoon')" id="btnModeWebtoon" class="px-3.5 py-1.5 rounded-lg bg-[#E50914] text-white text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i> Vertical (Webtoon)
+                    </button>
+                    <button onclick="setComicMode('paged')" id="btnModePaged" class="px-3.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="columns" class="w-3.5 h-3.5"></i> Página
+                    </button>
+                </div>
+                <div id="pagedControls" class="hidden flex items-center gap-2">
+                    <button onclick="prevComicPage()" id="btnPrevPage" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-[#E50914] disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Anterior
+                    </button>
+                    <span id="comicPageIndicator" class="text-xs font-bold min-w-[54px] text-center">1 / 1</span>
+                    <button onclick="nextComicPage()" id="btnNextPage" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-[#E50914] disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors">
+                        Próximo <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de Leitura -->
+            <div id="readingAreaAnchor" class="mb-12">
+                <article id="storyReaderContent" class="hidden reader-surface bg-[#141417] rounded-2xl p-6 sm:p-10 border border-[#27272A] shadow-xl font-serif text-lg leading-loose space-y-5"></article>
+                <div id="comicReaderContent" class="hidden flex flex-col items-center gap-3"></div>
+            </div>
+
+            <!-- Seção de Comentários -->
+            <section class="reader-surface bg-[#141417] rounded-2xl p-6 sm:p-8 border border-[#27272A] shadow-xl">
+                <h3 class="text-lg font-extrabold mb-4 flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-5 h-5 text-[#E50914]"></i> Comentários (<span id="commentsCount">0</span>)
+                </h3>
+
+                <form onsubmit="handleCommentSubmit(event)" class="mb-6 space-y-3">
+                    <input type="text" id="commentAuthor" placeholder="Seu nome (opcional)" class="w-full sm:w-64 px-3.5 py-2 rounded-lg bg-black/20 border border-current/20 text-sm focus:border-[#E50914] focus:outline-none">
+                    <div class="flex gap-2">
+                        <input type="text" id="commentText" required placeholder="O que achou desta obra?" class="flex-1 px-4 py-2.5 rounded-lg bg-black/20 border border-current/20 text-sm focus:border-[#E50914] focus:outline-none">
+                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#E50914] hover:bg-[#B91C1C] text-white text-sm font-bold transition-colors flex-shrink-0">
+                            Enviar
+                        </button>
+                    </div>
+                </form>
+
+                <div id="commentsList" class="space-y-3"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#141417] text-white border border-[#E50914]/60 shadow-2xl text-sm font-bold animate-fade-in">
+        <span class="w-2 h-2 rounded-full bg-[#E50914]"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        const STORAGE_KEY = 'rubro_works_v1';
+        const LIKES_KEY = 'rubro_liked_ids_v1';
+
+        // Helper para gerar Data URI de SVGs originais em Preto, Vermelho e Branco
+        function svgUri(svg) {
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+        }
+
+        // Artes Vetoriais SVG Originais para as Obras de Exemplo
+        const SVG_COVERS = {
+            manga: svgUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+                    <rect width="400" height="560" fill="#09090B"/>
+                    <circle cx="200" cy="240" r="135" fill="#E50914"/>
+                    <path d="M120 560 L200 220 L280 560 Z" fill="#09090B"/>
+                    <path d="M70 430 L330 130" stroke="#FAFAFA" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M60 440 L340 120" stroke="#E50914" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="28" y="28" width="344" height="504" fill="none" stroke="#27272A" stroke-width="2"/>
+                    <text x="200" y="485" text-anchor="middle" fill="#FAFAFA" font-family="Inter, sans-serif" font-weight="900" font-size="30" letter-spacing="3">LÂMINA</text>
+                    <text x="200" y="516" text-anchor="middle" fill="#E50914" font-family="Inter, sans-serif" font-weight="800" font-size="18" letter-spacing="6">CARMESIM</text>
+                </svg>
+            `),
+            story: svgUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+                    <rect width="400" height="560" fill="#141417"/>
+                    <rect x="30" y="30" width="340" height="500" fill="#09090B" stroke="#E50914" stroke-width="2"/>
+                    <circle cx="200" cy="210" r="90" fill="none" stroke="#FAFAFA" stroke-width="1.5" opacity="0.5"/>
+                    <circle cx="200" cy="210" r="65" fill="#E50914" opacity="0.85"/>
+                    <circle cx="222" cy="195" r="55" fill="#09090B"/>
+                    <line x1="80" y1="360" x2="320" y2="360" stroke="#E50914" stroke-width="2"/>
+                    <text x="200" y="415" text-anchor="middle" fill="#FAFAFA" font-family="Lora, serif" font-weight="600" font-size="28">NOITE DE</text>
+                    <text x="200" y="452" text-anchor="middle" fill="#E50914" font-family="Lora, serif" font-style="italic" font-size="32">Obsidiana</text>
+                    <text x="200" y="495" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="11" letter-spacing="4">ROMANCE • SUSPENSE</text>
+                </svg>
+            `),
+            comic: svgUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+                    <rect width="400" height="560" fill="#E50914"/>
+                    <polygon points="0,0 400,0 260,560 0,560" fill="#09090B"/>
+                    <polygon points="110,160 270,120 220,260 310,245 140,400 185,280 95,290" fill="#FAFAFA" stroke="#09090B" stroke-width="8"/>
+                    <rect x="24" y="24" width="352" height="512" fill="none" stroke="#FAFAFA" stroke-width="4"/>
+                    <rect x="44" y="445" width="312" height="62" fill="#09090B" stroke="#E50914" stroke-width="3"/>
+                    <text x="200" y="485" text-anchor="middle" fill="#FAFAFA" font-family="Inter, sans-serif" font-weight="900" font-size="26" letter-spacing="2">PULSO ZERO</text>
+                </svg>
+            `)
+        };
+
+        function makeComicPageSvg(title, pageNum, subtitle) {
+            return svgUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1120">
+                    <rect width="800" height="1120" fill="#09090B"/>
+                    <rect x="28" y="28" width="744" height="440" fill="#141417" stroke="#E50914" stroke-width="4"/>
+                    <circle cx="400" cy="248" r="140" fill="#E50914" opacity="0.22"/>
+                    <path d="M120 420 L680 90" stroke="#E50914" stroke-width="6"/>
+                    <rect x="28" y="492" width="360" height="500" fill="#141417" stroke="#FAFAFA" stroke-width="3"/>
+                    <rect x="412" y="492" width="360" height="500" fill="#E50914" stroke="#FAFAFA" stroke-width="3"/>
+                    <text x="400" y="255" text-anchor="middle" fill="#FAFAFA" font-family="Inter, sans-serif" font-weight="900" font-size="44">${title}</text>
+                    <text x="208" y="750" text-anchor="middle" fill="#FAFAFA" font-family="Inter, sans-serif" font-weight="800" font-size="30">PÁGINA ${pageNum}</text>
+                    <text x="592" y="750" text-anchor="middle" fill="#09090B" font-family="Inter, sans-serif" font-weight="900" font-size="26">${subtitle}</text>
+                    <text x="400" y="1065" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="18" letter-spacing="4">RUBRO ORIGINAL • CAPÍTULO 1</text>
+                </svg>
+            `);
+        }
+
+        // Obras de exemplo pré-carregadas
+        const DEFAULT_WORKS = [
+            {
+                id: 'rubro-manga-1',
+                type: 'Mangá',
+                title: 'Lâmina Carmesim',
+                author: 'Kenji Takahashi',
+                genre: 'Ação • Cyberpunk',
+                synopsis: 'Em uma metrópole tomada por sombras e néon vermelho, um ronin solitário caça os arquitetos da Noite Eterna.',
+                coverUrl: SVG_COVERS.manga,
+                content: '',
+                pages: [
+                    makeComicPageSvg('LÂMINA CARMESIM', 1, 'O DESPERTAR'),
+                    makeComicPageSvg('LÂMINA CARMESIM', 2, 'CHUVA VERMELHA'),
+                    makeComicPageSvg('LÂMINA CARMESIM', 3, 'CORTE FINAL')
+                ],
+                likes: 214,
+                comments: [
+                    { author: 'Lucas', text: 'Essa estética preto e vermelho ficou insana!', date: 'Hoje' },
+                    { author: 'Beatriz', text: 'Quero o capítulo 2 urgente.', date: 'Ontem' }
+                ]
+            },
+            {
+                id: 'rubro-historia-1',
+                type: 'História',
+                title: 'Noite de Obsidiana',
+                author: 'Helena Martins',
+                genre: 'Suspense • Mistério',
+                synopsis: 'Quando o relógio da estação central trava às 03:17, Helena descobre que apenas ela consegue ver as portas vermelhas nos becos.',
+                coverUrl: SVG_COVERS.story,
+                content: `A cidade respirava silêncio naquela madrugada. As placas de néon já haviam apagado, exceto pelo letreiro vermelho da estação central, que zumbia como um coração elétrico.\n\nHelena olhou para o relógio de pulso: 03:17. Estranho — ela jurava já ter caminhado por vinte minutos desde a última vez que conferiu as horas.\n\nNo fim do corredor de concreto, onde antes havia apenas uma parede úmida, uma porta laqueada em vermelho-sangue entreabriu-se devagar. Nenhuma corrente de ar saiu dali, apenas o som distante de alguém escrevendo em uma máquina antiga.\n\n"Você se atrasou", murmurou uma voz familiar vinda do escuro.\n\nHelena deu um passo à frente, sabendo que, uma vez atravessado aquele umbral, a cidade comum nunca mais seria a mesma.`,
+                pages: [],
+                likes: 98,
+                comments: [
+                    { author: 'Rafael', text: 'Clima de suspense absurdo logo no primeiro parágrafo!', date: 'Hoje' }
+                ]
+            },
+            {
+                id: 'rubro-quadrinho-1',
+                type: 'Quadrinho',
+                title: 'Pulso Zero',
+                author: 'Diego Almeida',
+                genre: 'Ficção • Ação',
+                synopsis: 'Após um apagão global, apenas quem carrega um núcleo rubro no peito consegue se mover entre os segundos congelados.',
+                coverUrl: SVG_COVERS.comic,
+                content: '',
+                pages: [
+                    makeComicPageSvg('PULSO ZERO', 1, 'O APAGÃO'),
+                    makeComicPageSvg('PULSO ZERO', 2, 'CONTRA O TEMPO'),
+                    makeComicPageSvg('PULSO ZERO', 3, 'IMPACTO!')
+                ],
+                likes: 156,
+                comments: [
+                    { author: 'Camila', text: 'Ritmo excelente! Adorei o modo webtoon.', date: 'Há 2 dias' }
+                ]
+            }
+        ];
+
+        // Estado da Aplicação
+        let works = [];
+        let likedIds = new Set();
+        let currentCategory = 'Todos';
+        let searchQuery = '';
+        let currentWork = null;
+
+        // Estado do Formulário
+        let coverDataUrl = '';
+        let uploadedPages = [];
+
+        // Estado do Leitor
+        let storyFontSize = 18;
+        let comicMode = 'webtoon';
+        let currentComicPageIndex = 0;
+
+        // Carregar / Salvar no localStorage
+        function loadData() {
+            try {
+                const rawWorks = localStorage.getItem(STORAGE_KEY);
+                works = rawWorks ? JSON.parse(rawWorks) : [...DEFAULT_WORKS];
+                if (!rawWorks) saveWorks();
+
+                const rawLikes = localStorage.getItem(LIKES_KEY);
+                likedIds = new Set(rawLikes ? JSON.parse(rawLikes) : []);
+            } catch (e) {
+                works = [...DEFAULT_WORKS];
+                likedIds = new Set();
+            }
+        }
+
+        function saveWorks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(works));
+            } catch (e) {
+                showToast('Atenção: espaço local quase cheio para salvar novas imagens.');
+            }
+        }
+
+        function saveLikes() {
+            try {
+                localStorage.setItem(LIKES_KEY, JSON.stringify([...likedIds]));
+            } catch (e) {}
+        }
+
+        // Tema
+        window.toggleTheme = function() {
+            document.documentElement.classList.toggle('dark');
+        };
+
+        // Navegação & Filtros
+        window.navigateHome = function() {
+            closeReader();
+            setCategory('Todos');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchInputMobile').value = '';
+            searchQuery = '';
+            renderFeed();
+        };
+
+        window.openFeaturedWork = function() {
+            if (works.length > 0) openReader(works[0].id);
+        };
+
+        window.setCategory = function(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap transition-all bg-[#E50914] text-white';
+                } else {
+                    btn.className = 'cat-btn px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all bg-zinc-100 dark:bg-[#141417] text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-[#27272A] hover:border-[#E50914]';
+                }
+            });
+            renderFeed();
+        };
+
+        window.handleSearch = function(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderFeed();
+        };
+
+        // Renderizar Grade de Obras
+        function renderFeed() {
+            const grid = document.getElementById('worksGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countEl = document.getElementById('feedCount');
+
+            const filtered = works.filter(w => {
+                const matchCat = currentCategory === 'Todos' || w.type === currentCategory;
+                const matchSearch = !searchQuery ||
+                    (w.title || '').toLowerCase().includes(searchQuery) ||
+                    (w.author || '').toLowerCase().includes(searchQuery) ||
+                    (w.genre || '').toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'obra' : 'obras'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(work => {
+                const commentCount = (work.comments || []).length;
+                const isLiked = likedIds.has(work.id);
+                return `
+                    <article onclick="openReader('${work.id}')" class="group cursor-pointer bg-white dark:bg-[#141417] rounded-2xl border border-zinc-200 dark:border-[#27272A] overflow-hidden hover:border-[#E50914] hover:-translate-y-1 transition-all duration-200 flex flex-col shadow-sm hover:shadow-xl hover:shadow-red-950/20">
+                        <div class="relative aspect-[3/4] overflow-hidden bg-[#09090B]">
+                            <img src="${work.coverUrl}" alt="${escapeHtml(work.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#E50914] text-white text-[10px] font-black uppercase tracking-wider shadow-md">
+                                ${escapeHtml(work.type)}
+                            </span>
+                            <span class="absolute bottom-3 left-3 right-3 text-[11px] font-medium text-zinc-200 truncate">
+                                ${escapeHtml(work.genre || 'Original')}
+                            </span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col">
+                            <h3 class="font-extrabold text-base leading-snug line-clamp-2 group-hover:text-[#E50914] transition-colors mb-1">
+                                ${escapeHtml(work.title)}
+                            </h3>
+                            <p class="text-xs font-medium text-zinc-500 dark:text-[#A1A1AA] mb-3">por ${escapeHtml(work.author)}</p>
+                            <div class="mt-auto pt-3 border-t border-zinc-100 dark:border-[#27272A] flex items-center justify-between text-xs font-semibold text-zinc-500 dark:text-[#A1A1AA]">
+                                <span class="flex items-center gap-1.5 ${isLiked ? 'text-[#E50914]' : ''}">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isLiked ? 'fill-[#E50914]' : ''}"></i> ${work.likes || 0}
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="message-square" class="w-3.5 h-3.5"></i> ${commentCount}
+                                </span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Modal de Publicação
+        window.openPublishModal = function() {
+            document.getElementById('publishModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closePublishModal = function() {
+            document.getElementById('publishModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        };
+
+        window.togglePublishType = function(type) {
+            const isStory = type === 'História';
+            document.getElementById('storyContentSection').classList.toggle('hidden', !isStory);
+            document.getElementById('comicPagesSection').classList.toggle('hidden', isStory);
+        };
+
+        window.previewCoverFromUrl = function(url) {
+            if (!url.trim()) {
+                if (!coverDataUrl) document.getElementById('coverPreviewWrap').classList.add('hidden');
+                return;
+            }
+            coverDataUrl = '';
+            document.getElementById('coverPreviewImg').src = url;
+            document.getElementById('coverPreviewWrap').classList.remove('hidden');
+        };
+
+        window.handleCoverFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                coverDataUrl = evt.target.result;
+                document.getElementById('pubCoverUrl').value = '';
+                document.getElementById('coverPreviewImg').src = coverDataUrl;
+                document.getElementById('coverPreviewWrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearCoverPreview = function() {
+            coverDataUrl = '';
+            document.getElementById('pubCoverUrl').value = '';
+            document.getElementById('coverPreviewWrap').classList.add('hidden');
+        };
+
+        window.handlePagesFileUpload = function(e) {
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    uploadedPages.push(evt.target.result);
+                    renderPagesPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        };
+
+        window.toggleAddPageUrl = function() {
+            const box = document.getElementById('addUrlBox');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) document.getElementById('newPageUrlInput').focus();
+        };
+
+        window.confirmAddPageUrl = function() {
+            const input = document.getElementById('newPageUrlInput');
+            const url = input.value.trim();
+            if (!url) return;
+            uploadedPages.push(url);
+            input.value = '';
+            document.getElementById('addUrlBox').classList.add('hidden');
+            renderPagesPreview();
+        };
+
+        window.removeUploadedPage = function(index) {
+            uploadedPages.splice(index, 1);
+            renderPagesPreview();
+        };
+
+        function renderPagesPreview() {
+            const list = document.getElementById('pagesPreviewList');
+            const hint = document.getElementById('noPagesHint');
+            if (uploadedPages.length === 0) {
+                list.innerHTML = '';
+                hint.classList.remove('hidden');
+                return;
+            }
+            hint.classList.add('hidden');
+            list.innerHTML = uploadedPages.map((src, i) => `
+                <div class="relative rounded-lg overflow-hidden border border-zinc-200 dark:border-[#27272A] aspect-[3/4] bg-[#09090B]">
+                    <img src="${src}" class="w-full h-full object-cover" alt="Página ${i + 1}">
+                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-[#E50914] text-white text-[10px] font-bold">Pág. ${i + 1}</span>
+                    <button type="button" onclick="removeUploadedPage(${i})" class="absolute top-1.5 right-1.5 p-1 rounded bg-black/80 text-white hover:bg-[#E50914]">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.handlePublishSubmit = function(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="workType"]:checked').value;
+            const title = document.getElementById('pubTitle').value.trim();
+            const author = document.getElementById('pubAuthor').value.trim();
+            const genre = document.getElementById('pubGenre').value.trim();
+            const synopsis = document.getElementById('pubSynopsis').value.trim();
+            const storyText = document.getElementById('pubStoryText').value.trim();
+
+            if (type === 'História' && !storyText) {
+                showToast('Escreva o texto da sua história.');
+                return;
+            }
+            if (type !== 'História' && uploadedPages.length === 0) {
+                showToast('Adicione pelo menos uma página.');
+                return;
+            }
+
+            const defaultCover = svgUri(`
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560">
+                    <rect width="400" height="560" fill="#09090B"/>
+                    <rect x="24" y="24" width="352" height="512" fill="#141417" stroke="#E50914" stroke-width="3"/>
+                    <circle cx="200" cy="210" r="80" fill="#E50914"/>
+                    <text x="200" y="380" text-anchor="middle" fill="#FAFAFA" font-family="Inter, sans-serif" font-weight="900" font-size="24">${escapeHtml(title.slice(0, 18))}</text>
+                    <text x="200" y="415" text-anchor="middle" fill="#A1A1AA" font-family="Inter, sans-serif" font-size="14">${escapeHtml(author.slice(0, 24))}</text>
+                </svg>
+            `);
+
+            const newWork = {
+                id: 'rubro-' + Date.now(),
+                type,
+                title,
+                author,
+                genre,
+                synopsis,
+                coverUrl: coverDataUrl || document.getElementById('pubCoverUrl').value.trim() || defaultCover,
+                content: type === 'História' ? storyText : '',
+                pages: type === 'História' ? [] : [...uploadedPages],
+                likes: 0,
+                comments: []
+            };
+
+            works.unshift(newWork);
+            saveWorks();
+            renderFeed();
+
+            document.getElementById('publishForm').reset();
+            clearCoverPreview();
+            uploadedPages = [];
+            renderPagesPreview();
+            togglePublishType('História');
+            closePublishModal();
+            showToast('Obra publicada no Rubro!');
+        };
+
+        // Leitor Imersivo
+        window.openReader = function(id) {
+            const work = works.find(w => w.id === id);
+            if (!work) return;
+            currentWork = work;
+
+            document.getElementById('readerTopTitle').textContent = work.title;
+            document.getElementById('readerTopAuthor').textContent = work.author;
+            document.getElementById('readerTitle').textContent = work.title;
+            document.getElementById('readerAuthor').textContent = work.author;
+            document.getElementById('readerSynopsis').textContent = work.synopsis;
+            document.getElementById('readerCover').src = work.coverUrl;
+            document.getElementById('readerCategoryBadge').textContent = work.type;
+            document.getElementById('readerGenreBadge').textContent = work.genre || 'Original';
+            updateReaderLikesUI();
+
+            const isStory = work.type === 'História';
+            document.getElementById('storyToolbar').classList.toggle('hidden', !isStory);
+            document.getElementById('storyReaderContent').classList.toggle('hidden', !isStory);
+            document.getElementById('comicToolbar').classList.toggle('hidden', isStory);
+            document.getElementById('comicReaderContent').classList.toggle('hidden', isStory);
+
+            if (isStory) {
+                const paragraphs = (work.content || '').split(/\n+/).filter(Boolean);
+                const contentEl = document.getElementById('storyReaderContent');
+                contentEl.innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+                contentEl.style.fontSize = storyFontSize + 'px';
+            } else {
+                currentComicPageIndex = 0;
+                setComicMode('webtoon');
+            }
+
+            renderComments();
+            const view = document.getElementById('readerView');
+            view.classList.remove('hidden', 'reader-sepia', 'reader-light');
+            view.scrollTop = 0;
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        };
+
+        window.closeReader = function() {
+            document.getElementById('readerView').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentWork = null;
+        };
+
+        window.scrollToContent = function() {
+            document.getElementById('readingAreaAnchor').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        function updateReaderLikesUI() {
+            if (!currentWork) return;
+            const likes = currentWork.likes || 0;
+            document.getElementById('readerLikesCount').textContent = likes;
+            document.getElementById('readerLikeCountTop').textContent = likes;
+        }
+
+        window.toggleLikeCurrentWork = function() {
+            if (!currentWork) return;
+            if (likedIds.has(currentWork.id)) {
+                likedIds.delete(currentWork.id);
+                currentWork.likes = Math.max(0, (currentWork.likes || 1) - 1);
+            } else {
+                likedIds.add(currentWork.id);
+                currentWork.likes = (currentWork.likes || 0) + 1;
+                showToast('Obra curtida!');
+            }
+            saveLikes();
+            saveWorks();
+            updateReaderLikesUI();
+            renderFeed();
+        };
+
+        // Controles de Texto
+        window.changeFontSize = function(delta) {
+            storyFontSize = Math.min(28, Math.max(14, storyFontSize + delta));
+            document.getElementById('storyReaderContent').style.fontSize = storyFontSize + 'px';
+        };
+
+        window.setReaderBg = function(mode) {
+            const view = document.getElementById('readerView');
+            view.classList.remove('reader-sepia', 'reader-light');
+            if (mode === 'sepia') view.classList.add('reader-sepia');
+            if (mode === 'light') view.classList.add('reader-light');
+        };
+
+        // Controles de Mangá / Quadrinho
+        window.setComicMode = function(mode) {
+            comicMode = mode;
+            const btnW = document.getElementById('btnModeWebtoon');
+            const btnP = document.getElementById('btnModePaged');
+            const controls = document.getElementById('pagedControls');
+
+            if (mode === 'webtoon') {
+                btnW.className = 'px-3.5 py-1.5 rounded-lg bg-[#E50914] text-white text-xs font-bold flex items-center gap-1.5 transition-colors';
+                btnP.className = 'px-3.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold flex items-center gap-1.5 transition-colors';
+                controls.classList.add('hidden');
+            } else {
+                btnP.className = 'px-3.5 py-1.5 rounded-lg bg-[#E50914] text-white text-xs font-bold flex items-center gap-1.5 transition-colors';
+                btnW.className = 'px-3.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 text-xs font-bold flex items-center gap-1.5 transition-colors';
+                controls.classList.remove('hidden');
+            }
+            renderComicPages();
+        };
+
+        window.prevComicPage = function() {
+            if (currentComicPageIndex > 0) {
+                currentComicPageIndex--;
+                renderComicPages();
+            }
+        };
+
+        window.nextComicPage = function() {
+            if (currentWork && currentComicPageIndex < (currentWork.pages || []).length - 1) {
+                currentComicPageIndex++;
+                renderComicPages();
+            }
+        };
+
+        function renderComicPages() {
+            const container = document.getElementById('comicReaderContent');
+            const pages = currentWork?.pages || [];
+            if (pages.length === 0) {
+                container.innerHTML = '<p class="text-sm opacity-60 py-10">Nenhuma página disponível.</p>';
+                return;
+            }
+
+            if (comicMode === 'webtoon') {
+                container.innerHTML = pages.map((src, i) => `
+                    <img src="${src}" alt="Página ${i + 1}" class="w-full max-w-3xl rounded-xl shadow-2xl border border-[#27272A]">
+                `).join('');
+            } else {
+                container.innerHTML = `
+                    <img src="${pages[currentComicPageIndex]}" alt="Página ${currentComicPageIndex + 1}" class="w-full max-w-3xl rounded-xl shadow-2xl border border-[#27272A]">
+                `;
+                document.getElementById('comicPageIndicator').textContent = `${currentComicPageIndex + 1} / ${pages.length}`;
+                document.getElementById('btnPrevPage').disabled = currentComicPageIndex === 0;
+                document.getElementById('btnNextPage').disabled = currentComicPageIndex === pages.length - 1;
+            }
+        }
+
+        // Navegação por setas do teclado
+        window.addEventListener('keydown', (e) => {
+            if (!currentWork || currentWork.type === 'História' || comicMode !== 'paged') return;
+            if (e.key === 'ArrowRight') nextComicPage();
+            if (e.key === 'ArrowLeft') prevComicPage();
+        });
+
+        // Comentários
+        window.handleCommentSubmit = function(e) {
+            e.preventDefault();
+            if (!currentWork) return;
+            const author = document.getElementById('commentAuthor').value.trim() || 'Leitor Anônimo';
+            const text = document.getElementById('commentText').value.trim();
+            if (!text) return;
+
+            if (!currentWork.comments) currentWork.comments = [];
+            currentWork.comments.unshift({ author, text, date: 'Agora' });
+            saveWorks();
+            renderComments();
+            renderFeed();
+            document.getElementById('commentText').value = '';
+            showToast('Comentário enviado!');
+        };
+
+        function renderComments() {
+            const list = document.getElementById('commentsList');
+            const comments = currentWork?.comments || [];
+            document.getElementById('commentsCount').textContent = comments.length;
+
+            if (comments.length === 0) {
+                list.innerHTML = '<p class="text-sm opacity-60">Seja o primeiro a comentar.</p>';
+                return;
+            }
+
+            list.innerHTML = comments.map(c => `
+                <div class="p-4 rounded-xl bg-black/20 border border-current/10">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-sm font-bold">${escapeHtml(c.author)}</span>
+                        <span class="text-[11px] opacity-60">${escapeHtml(c.date || '')}</span>
+                    </div>
+                    <p class="text-sm opacity-85">${escapeHtml(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2800);
+        }
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderFeed();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
